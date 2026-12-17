@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-text-size="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AddaGhor (আড্ডাঘর) — যেখানে অপরিচিত থেকে শুরু হয় গল্প</title>
+  <meta name="description" content="AddaGhor — Human-first guest-only anonymous stranger chat, visual Adda Tables, Chithi (Message in a Bottle), live doodle canvas & rain/lo-fi ambience." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0F4C45" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Sticky Glass Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="brand" id="btnBrandHome" type="button">
+        <span class="brand-mark">
+          <svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="23" cy="34" r="10" fill="#FAF6EF"/>
+            <circle cx="42" cy="30" r="9" fill="#E47D56"/>
+            <path d="M27 33C30 30.5 34 29.5 37 30.5" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-title">AddaGhor</span>
+          <span class="brand-sub">আড্ডাঘর</span>
+        </span>
+      </button>
+
+      <nav class="nav-pills" aria-label="Main navigation">
+        <button class="nav-pill active" data-view="chat" type="button" data-i18n="navChat">Chat</button>
+        <button class="nav-pill" data-view="chithi" type="button" data-i18n="navChithi">Chithi</button>
+        <button class="nav-pill" data-view="tables" type="button" data-i18n="navTables">Adda Tables</button>
+        <button class="nav-pill" data-view="friends" type="button" data-i18n="navFriends">Friends</button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <button class="icon-btn" id="btnLangToggle" type="button" title="Switch Bangla / English">বাংলা</button>
+
+      <div class="pill-badge" title="People online right now">
+        <span class="live-dot"></span>
+        <span id="topOnlineCount">1</span>
+        <span class="hide-sm" data-i18n="online">online</span>
+      </div>
+
+      <button class="icon-btn" id="btnThemeQuick" type="button" title="Switch Afternoon Tea / 2 AM Adda Theme">🌙</button>
+      <button class="icon-btn" id="btnSettings" type="button" aria-label="Settings" title="Settings">⚙</button>
+
+      <button class="profile-chip hide-sm" id="btnProfileChip" type="button" title="Edit profile">
+        <span class="av-wrap" id="topAvatarWrap"></span>
+        <span id="topUserName">Guest</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- ==================== VIEW 1: CHAT HOME / ACTIVE CHAT ==================== -->
+    <section id="viewChat" class="view-section">
+      <div id="chatHomePanel" class="home-grid">
+        <aside class="hero-col">
+          <div class="hero-art-frame">
+            <img src="img/hero-adda.jpg" alt="Evening rooftop tea table conversation in Dhaka" />
+            <div class="hero-art-caption">
+              <span>☕ সন্ধ্যা বেলার ছাদ · Dhaka Rooftop Vibe</span>
+              <span id="connectionModeTag">Live</span>
+            </div>
+          </div>
+
+          <h1 class="hero-title" data-i18n="heroTitle">Where strangers become stories.</h1>
+          <p class="hero-desc" data-i18n="heroDesc">
+            A calm, human space for warm 1-on-1 conversations, cozy Adda Tables, anonymous Chithis, and shared late-night vibes.
+          </p>
+
+          <div class="stats-row">
+            <div>
+              <span class="stat-label" data-i18n="statOnline">Online now</span>
+              <span class="stat-val" id="statOnline">1</span>
+            </div>
+            <div>
+              <span class="stat-label" data-i18n="statPeople">People so far</span>
+              <span class="stat-val" id="statPeople">1,284</span>
+            </div>
+            <div>
+              <span class="stat-label" data-i18n="statMet">Addas sparked</span>
+              <span class="stat-val" id="statMet">2,640</span>
+            </div>
+          </div>
+
+          <ul class="promise-list">
+            <li><span class="promise-ico">✦</span><span data-i18n="p1">Every conversation begins gently in text—calls, photos &amp; voice notes require mutual consent.</span></li>
+            <li><span class="promise-ico">☕</span><span data-i18n="p2">Sync rain, café, or lo-fi ambience, sketch together on a live doodle pad, or play icebreaker games.</span></li>
+            <li><span class="promise-ico">✉</span><span data-i18n="p3">Float an anonymous Chithi into the ocean, or pull up a chair at a visual Adda Table.</span></li>
+          </ul>
+        </aside>
+
+        <div class="setup-col">
+          <!-- Identity Card (Guest Only — Instant Start) -->
+          <div class="card">
+            <div class="live-id-card">
+              <button class="avatar-trigger" id="btnToggleAvatarPicker" type="button" title="Choose your human avatar">
+                <span id="setupAvatarPreview"></span>
+                <span class="edit-dot">✎</span>
+              </button>
+              <div style="flex: 1; min-width: 0;">
+                <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); font-weight: 700;">How strangers see you</div>
+                <div style="font-weight: 700; font-size: 1.02rem;" id="previewNameLabel">Guest</div>
+                <div style="font-size: 0.8rem; color: var(--ink-2);" id="previewMetaLabel">Bangladesh · ☕ Ready for Adda</div>
+              </div>
+              <button class="btn btn-outline btn-sm" id="btnPickAvatarInline" type="button">Avatar</button>
+            </div>
+
+            <div id="avatarPickerGrid" class="avatar-picker-grid hidden"></div>
+
+            <div class="field">
+              <label for="inputName" data-i18n="labelName">What should people call you?</label>
+              <input class="input" id="inputName" type="text" maxlength="30" placeholder="Your nickname (e.g. Megh, Rafi)" />
+            </div>
+
+            <div class="field-row-2">
+              <div class="field">
+                <label for="inputAge"><span data-i18n="labelAge">Age</span> <span>(18+ optional)</span></label>
+                <input class="input" id="inputAge" type="number" min="18" max="99" placeholder="18+" />
+              </div>
+              <div class="field">
+                <label for="inputCity"><span data-i18n="labelCity">City</span> <span>(optional)</span></label>
+                <select class="select" id="inputCity">
+                  <option value="">Choose city</option>
+                  <option>Dhaka</option>
+                  <option>Chattogram</option>
+                  <option>Sylhet</option>
+                  <option>Rajshahi</option>
+                  <option>Khulna</option>
+                  <option>Barishal</option>
+                  <option>Rangpur</option>
+                  <option>Mymensingh</option>
+                  <option>Cumilla</option>
+                  <option>Gazipur</option>
+                  <option>Narayanganj</option>
+                  <option>Cox's Bazar</option>
+                  <option>Bogura</option>
+                  <option>Jessore</option>
+                  <option>Outside Bangladesh</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Match Preferences Card -->
+          <div class="card">
+            <div class="field">
+              <label><span data-i18n="labelIam">I am</span> <span>(optional)</span></label>
+              <div class="seg-group" data-seg="gender">
+                <button class="seg-btn" data-val="Male" type="button">Male</button>
+                <button class="seg-btn" data-val="Female" type="button">Female</button>
+                <button class="seg-btn active" data-val="" type="button">Prefer not to say</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label data-i18n="labelIntent">I'm here for</label>
+              <div class="seg-group" data-seg="intent">
+                <button class="seg-btn active" data-val="Adda" type="button">Adda</button>
+                <button class="seg-btn" data-val="Deep Talk" type="button">Deep Talk</button>
+                <button class="seg-btn" data-val="Casual" type="button">Casual</button>
+                <button class="seg-btn" data-val="Need a Listener" type="button">Listener</button>
+              </div>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field">
+                <label data-i18n="labelPrefer">Match with</label>
+                <div class="seg-group" data-seg="prefer">
+                  <button class="seg-btn active" data-val="Anyone" type="button">Anyone</button>
+                  <button class="seg-btn" data-val="Male" type="button">Male</button>
+                  <button class="seg-btn" data-val="Female" type="button">Female</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="inputLang" data-i18n="labelLang">Chat language</label>
+                <select class="select" id="inputLang">
+                  <option value="Any">Any language</option>
+                  <option value="Bangla">বাংলা (Bangla)</option>
+                  <option value="Banglish">Banglish</option>
+                  <option value="English">English</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="inputMood" data-i18n="labelMood">Current vibe / mood</label>
+              <select class="select" id="inputMood">
+                <option value="Ready for Adda">☕ Ready for Adda</option>
+                <option value="Late-Night Thoughts">🌙 Late-Night Thoughts</option>
+                <option value="Happy to Listen">💛 Happy to Listen</option>
+                <option value="Feeling Creative">🎨 Feeling Creative</option>
+                <option value="Need a Laugh">😄 Need a Laugh</option>
+                <option value="Quiet & Calm">🌧 Quiet &amp; Calm</option>
+                <option value="Bored at Work/Study">📚 Bored at Work/Study</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label><span data-i18n="labelInterests">Interests</span> <span id="interestCounter">(0/5)</span></label>
+              <div class="chip-cloud" id="interestChips"></div>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <strong style="font-size: 0.88rem;" data-i18n="showOnline">Show me in Online Now</strong>
+                <div style="font-size: 0.77rem; color: var(--ink-3);" data-i18n="showOnlineSub">Let others send you a polite chat invite</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggleShowOnline" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <button class="btn btn-primary btn-block" id="btnStartMatch" type="button" style="margin-top: 10px; padding: 14px 20px; font-size: 1rem;">
+              <span data-i18n="ctaStart">Start Adda · আড্ডা শুরু করো</span>
+            </button>
+          </div>
+
+          <!-- Online Now Directory -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title" data-i18n="onlineNowTitle">Online right now</h2>
+              <span style="font-size: 0.8rem; color: var(--ink-3);" data-i18n="tapToInvite">Click anyone to invite</span>
+            </div>
+            <div class="dir-pills" id="dirStatsPills"></div>
+            <div class="directory-grid" id="directoryGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Searching Panel -->
+      <div id="chatSearchingPanel" class="searching-box hidden">
+        <div class="pulse-ring" id="searchingAvatar"></div>
+        <h2 style="font-family: var(--font-serif); margin: 0 0 8px;" data-i18n="searchingTitle">Finding someone on your wavelength...</h2>
+        <p style="color: var(--ink-2); margin: 0 0 22px; font-size: 0.92rem;" data-i18n="searchingSub">
+          Matching your vibe, language, and interests.
+        </p>
+        <button class="btn btn-outline" id="btnCancelSearch" type="button" data-i18n="cancelSearch">Cancel search</button>
+      </div>
+
+      <!-- Active 1-on-1 Chat Panel -->
+      <div id="chatActivePanel" class="chat-shell hidden">
+        <div class="chat-card" id="chatCard">
+          <div class="chat-header">
+            <div class="peer-info">
+              <div id="peerAvatarWrap"></div>
+              <div>
+                <div class="peer-title">
+                  <span id="peerName">Stranger</span>
+                  <span class="vibe-pill" id="vibeBadge">85% Vibe</span>
+                </div>
+                <div class="peer-sub" id="peerMeta">Dhaka · Ready for Adda</div>
+              </div>
+            </div>
+
+            <div class="chat-actions">
+              <button class="icon-btn" id="btnHeartPeer" type="button" title="Heart to become Friends">♡ Heart</button>
+              <button class="icon-btn" id="btnKarmaModal" type="button" title="Send Kindness Badge">✦ Kindness</button>
+              <button class="icon-btn" id="btnToggleDrawer" type="button" title="Games & Live Doodle">🎨 Games &amp; Doodle</button>
+              <button class="icon-btn" id="btnNextStranger" type="button" title="Find Next Stranger">Next ↻</button>
+              <button class="icon-btn" id="btnReportPeer" type="button" title="Report & Leave" style="color: var(--danger);">⚑</button>
+              <button class="icon-btn" id="btnLeaveChat" type="button" title="Leave Chat">Leave</button>
+            </div>
+          </div>
+
+          <div class="chat-ribbon">
+            <div class="perm-group">
+              <span style="color: var(--ink-3); font-weight: 600;">Allow:</span>
+              <button class="mini-toggle" data-perm="voice" type="button">🎙 Voice</button>
+              <button class="mini-toggle" data-perm="video" type="button">📹 Video</button>
+              <button class="mini-toggle" data-perm="media" type="button">🖼 Photos &amp; Audio</button>
+              <button class="mini-toggle hidden" id="btnStartCall" type="button" style="background: var(--terracotta); color: #fff; border-color: var(--terracotta);">📞 Start Call</button>
+              <button class="mini-toggle hidden" id="btnHangupCall" type="button" style="background: var(--danger); color: #fff; border-color: var(--danger);">End Call</button>
+            </div>
+            <div class="ambient-group">
+              <span style="color: var(--ink-3); font-weight: 600;">Vibe:</span>
+              <button class="mini-toggle active" data-ambient="off" type="button">Off</button>
+              <button class="mini-toggle" data-ambient="rain" type="button">🌧 Rain</button>
+              <button class="mini-toggle" data-ambient="cafe" type="button">☕ Café</button>
+              <button class="mini-toggle" data-ambient="lofi" type="button">🎵 Lo-Fi</button>
+            </div>
+          </div>
+
+          <div id="videoStrip" class="video-strip hidden">
+            <video id="localVideo" autoplay muted playsinline></video>
+            <video id="remoteVideo" autoplay playsinline></video>
+          </div>
+
+          <div class="messages-list" id="messagesList"></div>
+          <div class="typing-bar" id="typingBar"></div>
+
+          <div id="replyBar" class="hidden" style="padding: 6px 16px; background: var(--surface-2); border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+            <span id="replyBarText"></span>
+            <button class="msg-tool-btn" id="btnCancelReply" type="button">✕</button>
+          </div>
+
+          <form class="chat-composer" id="chatForm">
+            <button class="icon-btn" id="btnVanishToggle" type="button" title="30s Vanish Whisper Mode">⏳</button>
+            <button class="icon-btn" id="btnNudge" type="button" title="Send a gentle Nudge">👋</button>
+            <button class="icon-btn" id="btnVoiceNote" type="button" title="Record Voice Note">🎤</button>
+            <input id="chatInput" type="text" placeholder="Say salam, hi, or ask something warm..." autocomplete="off" />
+            <button class="btn btn-primary btn-sm" type="submit">Send</button>
+          </form>
+        </div>
+
+        <!-- Games & Live Shared Doodle Drawer -->
+        <aside class="drawer-card hidden" id="gamesDrawer">
+          <div class="card-header" style="margin-bottom: 10px;">
+            <h3 class="card-title">Games &amp; Live Doodle</h3>
+            <button class="icon-btn" id="btnCloseDrawer" type="button">✕</button>
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size: 0.82rem; font-weight: 700; color: var(--ink-2);">🎨 Sketch Together</span>
+              <input type="range" id="doodleSize" min="2" max="10" value="3" title="Brush size" style="width:70px;" />
+            </div>
+            <canvas id="doodleCanvas" class="doodle-canvas" width="320" height="220"></canvas>
+            <div class="color-swatches">
+              <button class="swatch active" data-color="#0F4C45" style="background:#0F4C45" type="button"></button>
+              <button class="swatch" data-color="#C85A32" style="background:#C85A32" type="button"></button>
+              <button class="swatch" data-color="#B57D2A" style="background:#B57D2A" type="button"></button>
+              <button class="swatch" data-color="#1A1613" style="background:#1A1613" type="button"></button>
+              <button class="swatch" data-color="#3B6EA5" style="background:#3B6EA5" type="button"></button>
+              <button class="btn btn-outline btn-sm" id="btnSaveDoodle" type="button" style="margin-left: auto;">Save</button>
+              <button class="btn btn-outline btn-sm" id="btnClearDoodle" type="button">Clear</button>
+            </div>
+          </div>
+
+          <div style="display: grid; gap: 8px; margin-bottom: 16px;">
+            <div style="font-size: 0.82rem; font-weight: 700; color: var(--ink-2);">🎲 Instant Conversation Games</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <button class="btn btn-outline btn-sm" data-game="truth" type="button">Truth</button>
+              <button class="btn btn-outline btn-sm" data-game="dare" type="button">Dare</button>
+              <button class="btn btn-outline btn-sm" data-game="wyr" type="button">Would You Rather</button>
+              <button class="btn btn-outline btn-sm" data-game="icebreaker" type="button">Icebreaker</button>
+            </div>
+          </div>
+
+          <div style="border-top: 1px solid var(--border); padding-top: 12px;">
+            <div style="font-size: 0.82rem; font-weight: 700; color: var(--ink-2); margin-bottom: 6px;">📖 Story Builder (1 line each)</div>
+            <form id="storyForm" style="display: flex; gap: 6px;">
+              <input class="input" id="storyInput" type="text" placeholder="Add next sentence..." style="padding: 8px 10px; font-size: 0.84rem;" />
+              <button class="btn btn-terracotta btn-sm" type="submit">Add</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: CHITHI ==================== -->
+    <section id="viewChithi" class="view-section hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" data-i18n="chithiTitle">Chithi · চিঠি (Message in a Bottle)</h2>
+          <p class="section-sub" data-i18n="chithiSub">Float an anonymous thought, poem, or question into the ocean—or catch a stranger's letter and start a warm talk.</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-outline" id="btnCatchChithi" type="button">🌊 Catch Random Chithi</button>
+          <button class="btn btn-terracotta" id="btnOpenWriteChithi" type="button">✉ Write a Chithi</button>
+        </div>
+      </div>
+
+      <div id="writeChithiCard" class="card hidden" style="margin-bottom: 22px;">
+        <h3 class="card-title" style="margin-bottom: 12px;">Fold a new Chithi</h3>
+        <form id="chithiForm">
+          <div class="field">
+            <textarea class="textarea" id="chithiText" rows="3" maxlength="360" placeholder="মনের কোনো কথা, কবিতার লাইন, বা অচেনা কারো জন্য একটা প্রশ্ন লিখো..."></textarea>
+          </div>
+          <div class="field-row-2" style="align-items: end;">
+            <div class="field" style="margin-bottom: 0;">
+              <label for="chithiMood">Mood stamp</label>
+              <select class="select" id="chithiMood">
+                <option>Deep Talk</option>
+                <option>Late-Night Adda</option>
+                <option>Need a Listener</option>
+                <option>Chill &amp; Fun</option>
+                <option>Poetry &amp; Music</option>
+              </select>
+            </div>
+            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+              <button class="btn btn-ghost" id="btnCancelChithi" type="button">Cancel</button>
+              <button class="btn btn-primary" type="submit">Float into Ocean 🌊</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="chithi-grid" id="chithiGrid"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: ADDA TABLES ==================== -->
+    <section id="viewTables" class="view-section hidden">
+      <div id="tablesDirectoryPanel">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" data-i18n="tablesTitle">Adda Tables · চায়ের দোকান</h2>
+            <p class="section-sub" data-i18n="tablesSub">Pull up a chair at a cozy circular table for group text, voice, or video hangouts with shared ambience.</p>
+          </div>
+          <button class="btn btn-primary" id="btnOpenCreateTable" type="button">+ Start an Adda Table</button>
+        </div>
+
+        <div class="chip-cloud" id="tableFilterChips" style="margin-bottom: 18px;">
+          <button class="chip selected" data-tcat="All" type="button">All</button>
+          <button class="chip" data-tcat="Adda" type="button">Adda</button>
+          <button class="chip" data-tcat="Music" type="button">Music</button>
+          <button class="chip" data-tcat="Cricket" type="button">Cricket</button>
+          <button class="chip" data-tcat="Study" type="button">Study</button>
+          <button class="chip" data-tcat="Games" type="button">Games</button>
+        </div>
+
+        <div class="tables-grid" id="tablesGrid"></div>
+      </div>
+
+      <div id="activeTablePanel" class="hidden">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h2 class="section-title" id="activeTableTitle" style="font-size: 1.5rem;">Table</h2>
+            <p class="section-sub" id="activeTableSub"></p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-outline btn-sm" id="btnCopyTableLink" type="button">🔗 Copy Invite</button>
+            <button class="btn btn-outline btn-sm" id="btnLeaveTable" type="button" style="color: var(--danger);">Leave Table</button>
+          </div>
+        </div>
+
+        <div class="active-table-layout">
+          <div class="table-stage">
+            <div style="font-size: 0.84rem; font-weight: 600; color: var(--ink-2);" id="tableSeatCount">0 / 8 seated</div>
+            <div class="circular-table-ring" id="circularTableRing"></div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+              <button class="btn btn-outline btn-sm" id="btnTableMic" type="button">🎙 Mic Off</button>
+              <button class="btn btn-outline btn-sm" id="btnTableAmbient" type="button">🌧 Vibe: Off</button>
+            </div>
+          </div>
+
+          <div class="chat-card" style="height: 520px; min-height: 440px;">
+            <div class="messages-list" id="tableMessagesList"></div>
+            <form class="chat-composer" id="tableChatForm">
+              <input id="tableChatInput" type="text" placeholder="Say something to the table..." autocomplete="off" />
+              <button class="btn btn-primary btn-sm" type="submit">Send</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: FRIENDS ==================== -->
+    <section id="viewFriends" class="view-section hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" data-i18n="friendsTitle">Friends · চেনা মানুষ</h2>
+          <p class="section-sub" data-i18n="friendsSub">Mutual hearts from your Addas stay right here on your device.</p>
+        </div>
+      </div>
+
+      <div id="friendsAuthedPanel">
+        <div class="home-grid" style="grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 20px;">
+          <div class="card" style="padding: 16px;">
+            <div id="friendsList" style="display: grid; gap: 8px;"></div>
+          </div>
+          <div class="chat-card" style="height: 520px; min-height: 420px;">
+            <div class="chat-header"><strong id="activeFriendName">Select a friend</strong></div>
+            <div class="messages-list" id="friendMessagesList"></div>
+            <form class="chat-composer" id="friendChatForm">
+              <input id="friendChatInput" type="text" placeholder="Message your friend..." autocomplete="off" />
+              <button class="btn btn-primary btn-sm" type="submit">Send</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Glass Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <div class="mobile-nav-inner">
+      <button class="mobile-nav-btn active" data-view="chat" type="button"><span>💬</span><span>Chat</span></button>
+      <button class="mobile-nav-btn" data-view="chithi" type="button"><span>✉</span><span>Chithi</span></button>
+      <button class="mobile-nav-btn" data-view="tables" type="button"><span>☕</span><span>Tables</span></button>
+      <button class="mobile-nav-btn" data-view="friends" type="button"><span>💛</span><span>Friends</span></button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="modalSettings" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title">Settings</h3>
+        <button class="icon-btn" data-close-modal="modalSettings" type="button">✕</button>
+      </div>
+      <div class="field">
+        <label>Theme</label>
+        <div class="seg-group" id="themeSeg">
+          <button class="seg-btn active" data-theme-opt="light" type="button">☀ Afternoon Tea</button>
+          <button class="seg-btn" data-theme-opt="dark" type="button">🌙 2 AM Adda</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Text Size</label>
+        <div class="seg-group" id="textSizeSeg">
+          <button class="seg-btn" data-size-opt="small" type="button">Small</button>
+          <button class="seg-btn active" data-size-opt="normal" type="button">Normal</button>
+          <button class="seg-btn" data-size-opt="large" type="button">Large</button>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <span>Gentle message chimes</span>
+        <label class="switch">
+          <input type="checkbox" id="toggleSounds" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="field" style="margin-top: 10px;">
+        <label for="ambientVol">Ambient soundscape volume</label>
+        <input id="ambientVol" type="range" min="0" max="1" step="0.05" value="0.25" style="width: 100%;" />
+      </div>
+      <div style="display: flex; gap: 10px; margin-top: 18px;">
+        <button class="btn btn-outline btn-block" id="btnCopyInviteSite" type="button">🔗 Invite friends to AddaGhor</button>
+        <button class="btn btn-primary" data-close-modal="modalSettings" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalCreateTable" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title">Start an Adda Table</h3>
+        <button class="icon-btn" data-close-modal="modalCreateTable" type="button">✕</button>
+      </div>
+      <form id="createTableForm">
+        <div class="field">
+          <label for="newTableTitle">Table name</label>
+          <input class="input" id="newTableTitle" type="text" maxlength="50" placeholder="e.g. বৃষ্টির রাতের গান ও আড্ডা" required />
+        </div>
+        <div class="field">
+          <label for="newTableSub">Short vibe description</label>
+          <input class="input" id="newTableSub" type="text" maxlength="90" placeholder="What will people talk about here?" />
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="newTableCat">Category</label>
+            <select class="select" id="newTableCat">
+              <option>Adda</option>
+              <option>Music</option>
+              <option>Cricket</option>
+              <option>Study</option>
+              <option>Games</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newTableSeats">Seats</label>
+            <select class="select" id="newTableSeats">
+              <option value="4">4 seats</option>
+              <option value="6" selected>6 seats</option>
+              <option value="8">8 seats</option>
+            </select>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <span>Private table (invite link only)</span>
+          <label class="switch">
+            <input type="checkbox" id="newTablePrivate" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" style="margin-top: 12px;">Open Table ☕</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalKarma" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title">Send a Kindness Badge</h3>
+        <button class="icon-btn" data-close-modal="modalKarma" type="button">✕</button>
+      </div>
+      <p style="color: var(--ink-2); font-size: 0.9rem; margin-top: 0;">Appreciate the person you're talking with:</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <button class="btn btn-outline" data-karma="listener" type="button">💛 Good Listener</button>
+        <button class="btn btn-outline" data-karma="warm" type="button">☕ Warm Vibe</button>
+        <button class="btn btn-outline" data-karma="funny" type="button">😄 Great Humor</button>
+        <button class="btn btn-outline" data-karma="thoughtful" type="button">✨ Thoughtful</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalInvite" class="modal-backdrop hidden">
+    <div class="modal-card" style="text-align: center;">
+      <div id="inviteAvatar" style="margin: 0 auto 10px; width: 64px;"></div>
+      <h3 class="card-title" id="inviteTitle">Chat invitation</h3>
+      <p id="inviteDesc" style="color: var(--ink-2); font-size: 0.92rem;"></p>
+      <div style="display: flex; gap: 10px; justify-content: center; margin-top: 16px;">
+        <button class="btn btn-outline" id="btnDeclineInvite" type="button">Not now</button>
+        <button class="btn btn-primary" id="btnAcceptInvite" type="button">Chat now ☕</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="/socket.io/socket.io.js" onerror="window.__OFFLINE_PAGES_MODE=true"></script>
+  <script src="js/avatars.js"></script>
+  <script src="js/ambient.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
