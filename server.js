@@ -227,49 +227,6 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, name: 'AddaGhor', online: users.size });
 });
 
-// ---------- Google AI Studio (Gemini) Server Proxy ----------
-app.get('/api/ai/status', (_req, res) => {
-  res.json({ configured: Boolean(process.env.GEMINI_API_KEY) });
-});
-
-app.post('/api/ai/generate', async (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return res.status(503).json({ error: 'Server GEMINI_API_KEY not configured.' });
-  }
-  const model = sanitizeText(req.body?.model || 'gemini-2.5-flash', 40).replace(/[^a-zA-Z0-9._-]/g, '');
-  const systemPrompt = sanitizeText(req.body?.systemPrompt || 'You are a warm friend on AddaGhor.', 600);
-  const prompt = sanitizeText(req.body?.prompt || '', 1200);
-  const history = Array.isArray(req.body?.history) ? req.body.history.slice(-8) : [];
-  if (!prompt) return res.status(400).json({ error: 'Prompt required.' });
-
-  try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const contents = [
-      ...history.map((m) => ({
-        role: m.role === 'model' ? 'model' : 'user',
-        parts: [{ text: sanitizeText(m.text || '', 600) }]
-      })),
-      { role: 'user', parts: [{ text: prompt }] }
-    ];
-    const resp = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents,
-        generationConfig: { temperature: 0.85, maxOutputTokens: 240 }
-      })
-    });
-    const data = await resp.json();
-    if (!resp.ok) return res.status(resp.status).json({ error: data?.error?.message || 'Gemini API error' });
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    res.json({ ok: true, text: text.trim() });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
 // ---------- Real-Time State ----------
 const users = new Map(); // socketId -> userObj
 const matchQueue = new Map(); // socketId -> { joinedAt }

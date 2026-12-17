@@ -2,7 +2,7 @@
   const IS_STATIC_MODE = typeof window.io !== 'function';
   const socket = IS_STATIC_MODE ? createStaticSocket() : window.io();
 
-  // Lightweight local interactive engine when hosted statically on GitHub Pages
+  // Interactive preview fallback when hosted statically on GitHub Pages
   function createStaticSocket() {
     const handlers = {};
     const trigger = (ev, data) => (handlers[ev] || []).forEach((fn) => fn(data));
@@ -29,9 +29,14 @@
       { id: 'c3', authorSocketId: 'peer-3', authorName: 'মেঘবালিকা', authorAvatar: 'avatar-5', authorCity: 'Sylhet', mood: 'Need a Listener', text: 'মাঝে মাঝে খুব কাছের মানুষদের চেয়ে একদম অচেনা একজনকে মনের কথা বলা সহজ হয়। আজ দিনটা কেমন গেল তোমার?', reactions: { heart: 23, tea: 7, spark: 12 }, replies: [] }
     ];
 
+    const demoReplies = [
+      'হেই! কেমন আছো? আজকের দিনটা কেমন গেল তোমার? ☕',
+      'একদম দারুণ কথা! চাইলে উপরের Rain সাউন্ডটা অন করতে পারো, আড্ডাটা আরও জমে যাবে 🌧',
+      'তুমি কোন শহর থেকে আড্ডা দিচ্ছ? আর ডানপাশের Games & Doodle প্যাডে কিছু এঁকে দেখাও তো 😄'
+    ];
+    let replyIdx = 0;
     let activePeer = null;
     let activeTable = null;
-    let peerHistory = [];
 
     setTimeout(() => {
       trigger('init:state', {
@@ -51,7 +56,6 @@
           trigger('match:searching');
           setTimeout(() => {
             activePeer = demoPeers.find((x) => x.socketId === p.targetSocketId) || demoPeers[Math.floor(Math.random() * demoPeers.length)];
-            peerHistory = [];
             trigger('match:found', {
               roomId: 'demo-room',
               peer: activePeer,
@@ -60,7 +64,7 @@
               opener: 'সালাম! আজকের দিনটা কেমন গেল তোমার? চা নাকি কফি—কোনটা বেশি পছন্দ?',
               contextNote: p.contextNote || ''
             });
-          }, 650);
+          }, 600);
         } else if (ev === 'match:cancel') {
           trigger('match:cancelled');
         } else if (ev === 'chat:message') {
@@ -68,12 +72,10 @@
           trigger('chat:message', msg);
           if (activePeer && p.text) {
             trigger('chat:typing', { isTyping: true });
-            const personaId = activePeer.socketId === 'peer-3' ? 'meghla' : activePeer.socketId === 'peer-4' ? 'tanvir' : 'rafi';
-            window.AddaAI.chatWithPersona(personaId, peerHistory, p.text).then((res) => {
-              peerHistory.push({ role: 'user', text: p.text }, { role: 'model', text: res.text });
+            setTimeout(() => {
               trigger('chat:typing', { isTyping: false });
-              trigger('chat:message', { id: 'mp-' + Date.now(), senderId: activePeer.socketId, senderName: activePeer.name, text: res.text, createdAt: Date.now() });
-            });
+              trigger('chat:message', { id: 'mp-' + Date.now(), senderId: activePeer.socketId, senderName: activePeer.name, text: demoReplies[replyIdx++ % demoReplies.length], createdAt: Date.now() });
+            }, 700);
           }
         } else if (ev === 'chat:ambient') {
           trigger('chat:ambient', { mode: p.mode, byName: myProfile.name });
@@ -87,11 +89,8 @@
             wyr: 'Would you rather: সারাজীবন ফ্রি টং-এর চা নাকি সারাজীবন ফ্রি কাচ্চি বিরিয়ানি?',
             icebreaker: 'যদি এখনই বাংলাদেশের যেকোনো জায়গায় ঘুরতে যেতে পারতে, কোথায় যেতে?'
           };
-          if (p.type === 'story') {
-            trigger('chat:game', { type: 'story', story: [{ author: myProfile.name, text: p.customLine }] });
-          } else {
-            trigger('chat:game', { type: p.type, author: myProfile.name, prompt: prompts[p.type] || prompts.icebreaker });
-          }
+          if (p.type === 'story') trigger('chat:game', { type: 'story', story: [{ author: myProfile.name, text: p.customLine }] });
+          else trigger('chat:game', { type: p.type, author: myProfile.name, prompt: prompts[p.type] || prompts.icebreaker });
         } else if (ev === 'chat:heart') {
           trigger('chat:heart:mutual', { savedFriends: false });
         } else if (ev === 'chat:karma') {
@@ -148,11 +147,9 @@
     textSize: localStorage.getItem('ag_text_size') || 'normal',
     sounds: localStorage.getItem('ag_sounds') !== 'false',
     view: 'chat',
-    authTab: 'guest',
     me: {
       socketId: null,
       isGuest: true,
-      username: null,
       name: localStorage.getItem('ag_name') || '',
       avatar: localStorage.getItem('ag_avatar') || 'avatar-1',
       age: localStorage.getItem('ag_age') || '',
@@ -171,16 +168,12 @@
     tables: [],
     tableFilter: 'All',
     activeChat: null,
-    recentChatTexts: [],
-    storyLines: [],
     activeTable: null,
     activeFriend: null,
-    friends: [],
+    friends: JSON.parse(localStorage.getItem('ag_friends') || '[]'),
     pendingInvite: null,
     doodleColor: '#0F4C45',
     doodleSize: 3,
-    aiPersonaId: 'rafi',
-    aiHistory: { rafi: [], meghla: [], tanvir: [] },
     pc: null,
     localStream: null,
     mediaRecorder: null,
@@ -212,15 +205,6 @@
       if (dict[key]) el.textContent = dict[key];
     });
     $('btnLangToggle').textContent = state.uiLang === 'en' ? 'বাংলা' : 'EN';
-  }
-
-  function updateAIStatusUI() {
-    const connected = window.AddaAI.isConnected();
-    $('topAIStatusLabel').textContent = connected ? 'Gemini On' : 'AI Studio';
-    $('aiModelPill').textContent = connected ? window.AddaAI.getModel() : 'Demo AI Mode';
-    $('aiModeStatusText').textContent = connected
-      ? `✨ Google AI Studio Connected (${window.AddaAI.getModel()})`
-      : 'Demo AI Mode (Add free key for full Gemini 2.5)';
   }
 
   function renderIdentityUI() {
@@ -290,8 +274,7 @@
     $('previewMetaLabel').textContent = `${state.me.city || 'Bangladesh'} · ${state.me.mood || 'Ready for Adda'}`;
 
     socket.emit('profile:update', {
-      isGuest: state.me.isGuest,
-      username: state.me.username,
+      isGuest: true,
       name: state.me.name,
       avatar: state.me.avatar,
       age: state.me.age,
@@ -309,83 +292,13 @@
   function switchView(view) {
     state.view = view;
     document.querySelectorAll('.view-section').forEach((s) => s.classList.add('hidden'));
-    const map = { chat: 'viewChat', aistudio: 'viewAIStudio', chithi: 'viewChithi', tables: 'viewTables', friends: 'viewFriends' };
+    const map = { chat: 'viewChat', chithi: 'viewChithi', tables: 'viewTables', friends: 'viewFriends' };
     $(map[view] || 'viewChat').classList.remove('hidden');
 
     document.querySelectorAll('.nav-pill, .mobile-nav-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.view === view);
     });
-
-    if (view === 'friends' && !state.me.isGuest) socket.emit('friends:list');
-    if (view === 'aistudio') renderAIStudio();
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }
-
-  // ---------- Google AI Studio Hub ----------
-  function renderAIStudio() {
-    const list = $('aiPersonaList');
-    list.innerHTML = AddaAI.PERSONAS.map((p) => `
-      <button type="button" class="persona-card ${p.id === state.aiPersonaId ? 'active' : ''}" data-persona="${p.id}">
-        <div style="flex-shrink:0;">${AddaAvatars.renderSvg(p.avatar, 44)}</div>
-        <div style="min-width:0; flex:1;">
-          <div style="font-weight:700; font-size:0.94rem;">${esc(p.name)}</div>
-          <div style="font-size:0.76rem; color:var(--primary); font-weight:600;">${esc(p.role)} · ${esc(p.badge)}</div>
-          <div style="font-size:0.76rem; color:var(--ink-2); margin-top:2px;">${esc(p.bio)}</div>
-        </div>
-      </button>
-    `).join('');
-
-    list.querySelectorAll('[data-persona]').forEach((b) => {
-      b.addEventListener('click', () => {
-        state.aiPersonaId = b.dataset.persona;
-        renderAIStudio();
-      });
-    });
-
-    const cur = AddaAI.PERSONAS.find((x) => x.id === state.aiPersonaId) || AddaAI.PERSONAS[0];
-    $('aiActiveAvatar').innerHTML = AddaAvatars.renderSvg(cur.avatar, 42);
-    $('aiActiveName').textContent = cur.name;
-    $('aiActiveRole').textContent = `${cur.role} · ${cur.badge}`;
-
-    const msgs = state.aiHistory[cur.id] || [];
-    const box = $('aiMessagesList');
-    if (!msgs.length) {
-      box.innerHTML = `
-        <div class="vibe-card">
-          <div style="font-weight:700; color:var(--primary);">✨ ${esc(cur.name)} is ready for Adda</div>
-          <p>${esc(cur.bio)}</p>
-        </div>
-      `;
-    } else {
-      box.innerHTML = msgs.map((m) => `
-        <div class="msg-row ${m.role === 'user' ? 'mine' : 'theirs'}">
-          <div class="msg-bubble">${esc(m.text)}</div>
-        </div>
-      `).join('');
-    }
-    box.scrollTop = box.scrollHeight;
-  }
-
-  async function sendAIMessage(text) {
-    const clean = text.trim();
-    if (!clean) return;
-    const pid = state.aiPersonaId;
-    state.aiHistory[pid].push({ role: 'user', text: clean });
-    renderAIStudio();
-
-    const box = $('aiMessagesList');
-    const thinking = document.createElement('div');
-    thinking.className = 'sys-msg';
-    thinking.textContent = '✨ Thinking...';
-    box.appendChild(thinking);
-    box.scrollTop = box.scrollHeight;
-
-    const res = await AddaAI.chatWithPersona(pid, state.aiHistory[pid].slice(0, -1), clean);
-    thinking.remove();
-    if (res.error) showToast(`AI Studio note: ${res.error}`);
-    state.aiHistory[pid].push({ role: 'model', text: res.text });
-    renderAIStudio();
-    if (state.sounds) AddaAmbient.playChime('msg');
   }
 
   // ---------- Online Directory ----------
@@ -407,7 +320,7 @@
     const others = (list || []).filter((p) => p.socketId !== state.me.socketId);
     if (!others.length) {
       grid.innerHTML = `<div style="grid-column: 1 / -1; color: var(--ink-3); font-size: 0.88rem; padding: 10px 0;">
-        You're the first one visible right now—invite a friend or try ✨ AI Studio!
+        You're the first one visible right now—invite a friend or explore Chithi &amp; Adda Tables!
       </div>`;
       return;
     }
@@ -424,10 +337,7 @@
     `).join('');
 
     grid.querySelectorAll('[data-invite]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        syncProfile();
-        socket.emit('invite:send', { targetSocketId: btn.dataset.invite });
-      });
+      btn.addEventListener('click', () => { syncProfile(); socket.emit('invite:send', { targetSocketId: btn.dataset.invite }); });
     });
   }
 
@@ -450,8 +360,6 @@
       replyTo: null,
       hearted: false
     };
-    state.recentChatTexts = [];
-    state.storyLines = [];
 
     switchView('chat');
     showChatSubPanel('active');
@@ -468,7 +376,6 @@
     card.classList.add((data.peer.intent || '').includes('Deep') ? 'mood-deep' : 'mood-adda');
 
     $('btnHeartPeer').textContent = '♡ Heart';
-    $('aiWingmanBar').classList.add('hidden');
     $('btnVanishToggle').classList.remove('on');
     $('videoStrip').classList.add('hidden');
     $('btnStartCall').classList.add('hidden');
@@ -511,11 +418,6 @@
   }
 
   function appendChatMessage(msg) {
-    if (msg.text) {
-      state.recentChatTexts.push(`${msg.senderName}: ${msg.text}`);
-      if (state.recentChatTexts.length > 10) state.recentChatTexts.shift();
-    }
-
     const isMine = msg.senderId === state.me.socketId;
     const row = document.createElement('div');
     row.className = `msg-row ${isMine ? 'mine' : 'theirs'}`;
@@ -550,20 +452,14 @@
       $('replyBar').classList.remove('hidden');
       $('chatInput').focus();
     });
-
-    row.querySelectorAll('[data-act="react"]').forEach((rb) => {
-      rb.addEventListener('click', () => socket.emit('chat:react', { msgId: msg.id, emoji: rb.dataset.e }));
-    });
-
+    row.querySelectorAll('[data-act="react"]').forEach((rb) => rb.addEventListener('click', () => socket.emit('chat:react', { msgId: msg.id, emoji: rb.dataset.e })));
     const unsendBtn = row.querySelector('[data-act="unsend"]');
     if (unsendBtn) unsendBtn.addEventListener('click', () => socket.emit('chat:unsend', { msgId: msg.id }));
 
     $('messagesList').appendChild(row);
     scrollMessages();
 
-    if (msg.vanish) {
-      setTimeout(() => { row.style.opacity = '0.25'; setTimeout(() => row.remove(), 450); }, 30000);
-    }
+    if (msg.vanish) setTimeout(() => { row.style.opacity = '0.25'; setTimeout(() => row.remove(), 450); }, 30000);
     if (!isMine && state.sounds) AddaAmbient.playChime('msg');
   }
 
@@ -800,7 +696,7 @@
   function renderFriendsList() {
     const wrap = $('friendsList');
     if (!state.friends.length) {
-      wrap.innerHTML = `<div style="color:var(--ink-3); font-size:0.88rem; padding:12px;">No friends yet. Tap ♡ Heart during a great 1-on-1 Adda!</div>`;
+      wrap.innerHTML = `<div style="color:var(--ink-3); font-size:0.88rem; padding:12px;">No friends yet. Tap ♡ Heart during a great 1-on-1 Adda—mutual hearts appear right here on your device!</div>`;
       return;
     }
     wrap.innerHTML = state.friends.map((f) => `
@@ -808,7 +704,7 @@
         ${AddaAvatars.renderSvg(f.avatar, 40)}
         <div class="person-meta">
           <div class="person-name">${esc(f.displayName)}</div>
-          <div class="person-sub">${f.online ? '🟢 Online' : 'Offline'} · ${esc(f.tag)}</div>
+          <div class="person-sub">${esc(f.city || 'Bangladesh')} · ${esc(f.tag || 'Friend')}</div>
         </div>
       </button>
     `).join('');
@@ -816,8 +712,11 @@
       b.addEventListener('click', () => {
         state.activeFriend = b.dataset.openFriend;
         const f = state.friends.find((x) => x.username === state.activeFriend);
-        $('activeFriendName').textContent = f ? `${f.displayName} (@${f.username})` : state.activeFriend;
-        socket.emit('friends:history', { friendUsername: state.activeFriend });
+        $('activeFriendName').textContent = f ? f.displayName : state.activeFriend;
+        const savedMsgs = JSON.parse(localStorage.getItem('ag_fmsgs_' + state.activeFriend) || '[]');
+        const list = $('friendMessagesList');
+        list.innerHTML = savedMsgs.map((m) => `<div class="msg-row mine"><div class="msg-bubble">${esc(m.text)}</div></div>`).join('');
+        list.scrollTop = list.scrollHeight;
       });
     });
   }
@@ -890,7 +789,6 @@
     const card = document.createElement('div');
     card.className = 'game-card';
     if (g.type === 'story') {
-      state.storyLines = (g.story || []).map((s) => s.text);
       card.innerHTML = `<div class="game-card-tag">📖 Story Builder</div>${(g.story || []).map((s) => `<div><strong>${esc(s.author)}:</strong> ${esc(s.text)}</div>`).join('')}`;
     } else {
       card.innerHTML = `<div class="game-card-tag">🎲 ${esc(g.type)} · ${esc(g.author)}</div><div>${esc(g.prompt)}</div>`;
@@ -941,28 +839,12 @@
   socket.on('table:state', (t) => { if (state.activeTable?.id === t.id) renderActiveTable(t); });
   socket.on('table:message', (m) => appendTableMessage(m));
   socket.on('table:ambient', ({ mode }) => { if (state.activeTable) { state.activeTable.ambient = mode; renderActiveTable(state.activeTable); AddaAmbient.setMode(mode); } });
-  socket.on('friends:list', ({ friends }) => { state.friends = friends || []; renderFriendsList(); });
-  socket.on('friends:history', ({ friendUsername, messages }) => {
-    if (state.activeFriend !== friendUsername) return;
-    const list = $('friendMessagesList');
-    list.innerHTML = (messages || []).map((m) => `<div class="msg-row ${m.from === state.me.username ? 'mine' : 'theirs'}"><div class="msg-bubble">${esc(m.text)}</div></div>`).join('');
-    list.scrollTop = list.scrollHeight;
-  });
-  socket.on('friends:message', ({ friendUsername, msg }) => {
-    if (state.activeFriend === friendUsername) {
-      const list = $('friendMessagesList');
-      list.innerHTML += `<div class="msg-row ${msg.from === state.me.username ? 'mine' : 'theirs'}"><div class="msg-bubble">${esc(msg.text)}</div></div>`;
-      list.scrollTop = list.scrollHeight;
-    } else showToast(`New message from ${msg.fromName}`);
-  });
 
   // ---------- DOM Bindings ----------
   function bindEvents() {
     document.querySelectorAll('.nav-pill, .mobile-nav-btn').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
     $('btnBrandHome').addEventListener('click', () => switchView('chat'));
     $('btnProfileChip').addEventListener('click', () => { switchView('chat'); $('inputName').focus(); });
-    $('btnQuickAIStudio').addEventListener('click', () => switchView('aistudio'));
-    $('btnSwitchToAIWhileWait').addEventListener('click', () => { socket.emit('match:cancel'); switchView('aistudio'); });
 
     $('btnLangToggle').addEventListener('click', () => {
       state.uiLang = state.uiLang === 'en' ? 'bn' : 'en';
@@ -976,80 +858,6 @@
       applyPreferences();
     });
 
-    // AI Studio Key Modal
-    const openKeyModal = () => {
-      $('inputGeminiKey').value = AddaAI.getKey();
-      $('selectGeminiModel').value = AddaAI.getModel();
-      $('modalAIKey').classList.remove('hidden');
-    };
-    $('btnOpenAIKey').addEventListener('click', openKeyModal);
-    $('btnConfigureAIKey').addEventListener('click', openKeyModal);
-    $('btnSaveAIKey').addEventListener('click', () => {
-      AddaAI.setKey($('inputGeminiKey').value);
-      AddaAI.setModel($('selectGeminiModel').value);
-      updateAIStatusUI();
-      $('modalAIKey').classList.add('hidden');
-      showToast(AddaAI.getKey() ? '✨ Google AI Studio connected!' : 'Switched to Demo AI Mode.');
-    });
-    $('btnRemoveAIKey').addEventListener('click', () => {
-      AddaAI.setKey('');
-      $('inputGeminiKey').value = '';
-      updateAIStatusUI();
-      showToast('API key removed.');
-    });
-
-    // AI Studio Chat
-    $('aiChatForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const t = $('aiChatInput').value;
-      $('aiChatInput').value = '';
-      sendAIMessage(t);
-    });
-    $('btnClearAIChat').addEventListener('click', () => {
-      state.aiHistory[state.aiPersonaId] = [];
-      renderAIStudio();
-    });
-    $('aiQuickPrompts').querySelectorAll('[data-aip]').forEach((b) => {
-      b.addEventListener('click', () => sendAIMessage(b.dataset.aip));
-    });
-
-    // AI Wingman inside 1-on-1 Chat
-    $('btnAIWingman').addEventListener('click', async () => {
-      const bar = $('aiWingmanBar');
-      bar.classList.remove('hidden');
-      bar.innerHTML = '<span style="font-size:0.8rem; color:var(--ink-3);">✨ Asking AI Studio for warm replies...</span>';
-      const { suggestions } = await AddaAI.suggestReplies(state.recentChatTexts, state.activeChat?.sharedInterests || []);
-      bar.innerHTML = suggestions.map((s) => `<button type="button" class="ai-chip-btn">${esc(s)}</button>`).join('');
-      bar.querySelectorAll('.ai-chip-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          $('chatInput').value = btn.textContent;
-          bar.classList.add('hidden');
-          $('chatInput').focus();
-        });
-      });
-    });
-
-    // AI Chithi Poet
-    $('btnAIPolishChithi').addEventListener('click', async () => {
-      const raw = $('chithiText').value.trim();
-      if (!raw) return showToast('Write a rough line first, then click Polish ✨');
-      $('btnAIPolishChithi').textContent = '✨ Polishing...';
-      const res = await AddaAI.polishChithi(raw, $('chithiMood').value);
-      $('chithiText').value = res.text;
-      $('btnAIPolishChithi').textContent = '✨ Polish with AI Studio';
-      showToast(res.live ? '✨ Polished with Gemini!' : '✨ Polished (connect AI Studio key for full Gemini)');
-    });
-
-    // AI Story Builder Twist
-    $('btnAIStoryTwist').addEventListener('click', async () => {
-      if (!state.activeChat) return;
-      $('btnAIStoryTwist').textContent = '✨...';
-      const res = await AddaAI.generateStoryTwist(state.storyLines);
-      $('btnAIStoryTwist').textContent = '✨ AI Twist';
-      socket.emit('chat:game', { type: 'story', customLine: `✨ ${res.text}` });
-    });
-
-    // Modals
     $('btnSettings').addEventListener('click', () => $('modalSettings').classList.remove('hidden'));
     $('btnOpenCreateTable').addEventListener('click', () => $('modalCreateTable').classList.remove('hidden'));
     $('btnKarmaModal').addEventListener('click', () => $('modalKarma').classList.remove('hidden'));
@@ -1061,8 +869,6 @@
     $('ambientVol').addEventListener('input', (e) => AddaAmbient.setVolume(e.target.value));
     $('btnCopyInviteSite').addEventListener('click', () => navigator.clipboard?.writeText(window.location.href).then(() => showToast('AddaGhor link copied!')));
 
-    // Guest-only mode: hydrate saved device friends
-    state.friends = JSON.parse(localStorage.getItem('ag_friends') || '[]');
     renderFriendsList();
 
     const toggleAvPicker = () => $('avatarPickerGrid').classList.toggle('hidden');
@@ -1108,7 +914,6 @@
       $('chatInput').value = '';
       state.activeChat.replyTo = null;
       $('replyBar').classList.add('hidden');
-      $('aiWingmanBar').classList.add('hidden');
     });
 
     $('btnCancelReply').addEventListener('click', () => { if (state.activeChat) state.activeChat.replyTo = null; $('replyBar').classList.add('hidden'); });
@@ -1210,7 +1015,19 @@
     $('btnCopyTableLink').addEventListener('click', () => { if (!state.activeTable) return; navigator.clipboard?.writeText(`${window.location.origin}/?table=${encodeURIComponent(state.activeTable.id)}`).then(() => showToast('Table invite link copied!')); });
     $('btnLeaveTable').addEventListener('click', () => { socket.emit('table:leave'); AddaAmbient.setMode('off'); state.activeTable = null; $('activeTablePanel').classList.add('hidden'); $('tablesDirectoryPanel').classList.remove('hidden'); });
 
-    $('friendChatForm').addEventListener('submit', (e) => { e.preventDefault(); const t = $('friendChatInput').value.trim(); if (!t || !state.activeFriend) return; socket.emit('friends:message', { friendUsername: state.activeFriend, text: t }); $('friendChatInput').value = ''; });
+    $('friendChatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const t = $('friendChatInput').value.trim();
+      if (!t || !state.activeFriend) return;
+      const key = 'ag_fmsgs_' + state.activeFriend;
+      const saved = JSON.parse(localStorage.getItem(key) || '[]');
+      saved.push({ text: t, at: Date.now() });
+      localStorage.setItem(key, JSON.stringify(saved.slice(-50)));
+      const list = $('friendMessagesList');
+      list.innerHTML += `<div class="msg-row mine"><div class="msg-bubble">${esc(t)}</div></div>`;
+      list.scrollTop = list.scrollHeight;
+      $('friendChatInput').value = '';
+    });
   }
 
   if (state.me.name) $('inputName').value = state.me.name;
@@ -1221,5 +1038,4 @@
   renderIdentityUI();
   renderInterestChips();
   bindEvents();
-  AddaAI.checkServerAI().then(updateAIStatusUI);
 })();

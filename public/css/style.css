@@ -770,7 +770,7 @@ button { cursor: pointer; }
   border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow-lg);
   padding: 6px;
 }
-.mobile-nav-inner { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.mobile-nav-inner { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .mobile-nav-btn {
   display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 2px;
   border: none; border-radius: 14px; background: transparent; color: var(--ink-3);
