@@ -105,39 +105,8 @@
         </aside>
 
         <div class="setup-col">
-          <!-- Identity Card -->
+          <!-- Identity Card (Guest Only — Instant Start) -->
           <div class="card">
-            <div class="tab-strip" role="tablist">
-              <button class="tab-btn active" data-auth-tab="guest" type="button" data-i18n="tabGuest">Guest</button>
-              <button class="tab-btn" data-auth-tab="login" type="button" data-i18n="tabLogin">Log in</button>
-              <button class="tab-btn" data-auth-tab="register" type="button" data-i18n="tabRegister">Create account</button>
-            </div>
-
-            <div id="loggedInBanner" class="hidden" style="margin-bottom: 14px; padding: 12px 14px; border-radius: 12px; background: var(--primary-soft); display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-              <div>
-                <strong id="loggedInLabel">Signed in</strong>
-                <div style="font-size: 0.78rem; color: var(--ink-2);" id="karmaSummary">Kindness badges ready</div>
-              </div>
-              <button class="btn btn-outline btn-sm" id="btnLogout" type="button">Log out</button>
-            </div>
-
-            <div id="authCredsBox" class="hidden">
-              <div class="field-row-2">
-                <div class="field">
-                  <label for="inputUsername" data-i18n="labelUsername">Username</label>
-                  <input class="input" id="inputUsername" type="text" placeholder="e.g. rafi_dhaka" autocomplete="username" />
-                </div>
-                <div class="field">
-                  <label for="inputPassword" data-i18n="labelPassword">Password</label>
-                  <input class="input" id="inputPassword" type="password" placeholder="Min 6 characters" autocomplete="current-password" />
-                </div>
-              </div>
-              <div style="margin-bottom: 14px; display: flex; align-items: center; gap: 10px;">
-                <button class="btn btn-primary btn-sm" id="btnAuthSubmit" type="button">Continue</button>
-                <span id="authError" style="font-size: 0.82rem; color: var(--danger);"></span>
-              </div>
-            </div>
-
             <!-- Live Identity Preview -->
             <div class="live-id-card">
               <button class="avatar-trigger" id="btnToggleAvatarPicker" type="button" title="Choose your human avatar">
@@ -568,15 +537,7 @@
         </div>
       </div>
 
-      <div id="friendsGuestPrompt" class="card" style="text-align: center; padding: 38px 20px;">
-        <h3 class="card-title" style="margin-bottom: 8px;">Create a free account to keep friends</h3>
-        <p style="color: var(--ink-2); max-width: 44ch; margin: 0 auto 18px;">
-          Guests can chat, use AI Studio, and join Adda Tables anytime. Create a quick username + password to save mutual-heart friends and earn Kindness Badges.
-        </p>
-        <button class="btn btn-primary" id="btnGoCreateAccount" type="button">Create account</button>
-      </div>
-
-      <div id="friendsAuthedPanel" class="hidden">
+      <div id="friendsAuthedPanel">
         <div class="home-grid" style="grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 20px;">
           <div class="card" style="padding: 16px;">
             <div id="friendsList" style="display: grid; gap: 8px;"></div>

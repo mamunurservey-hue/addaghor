@@ -247,22 +247,6 @@
         syncProfile();
       });
     });
-
-    if (!state.me.isGuest && state.me.username) {
-      $('loggedInBanner').classList.remove('hidden');
-      $('loggedInLabel').textContent = `@${state.me.username} (${state.me.name})`;
-      const k = state.me.karma || {};
-      const totalK = (k.listener || 0) + (k.warm || 0) + (k.funny || 0) + (k.thoughtful || 0);
-      $('karmaSummary').textContent = totalK > 0
-        ? `💛 ${k.listener || 0} Listener · ☕ ${k.warm || 0} Warm · 😄 ${k.funny || 0} Funny · ✨ ${k.thoughtful || 0} Thoughtful`
-        : 'Account active — mutual hearts save to Friends';
-      $('friendsGuestPrompt').classList.add('hidden');
-      $('friendsAuthedPanel').classList.remove('hidden');
-    } else {
-      $('loggedInBanner').classList.add('hidden');
-      $('friendsGuestPrompt').classList.remove('hidden');
-      $('friendsAuthedPanel').classList.add('hidden');
-    }
   }
 
   function renderInterestChips() {
@@ -916,8 +900,18 @@
   });
   socket.on('chat:doodle', (s) => { if (s.clear) clearDoodleCanvas(false); else if (s.from && s.to) drawStroke(s.from, s.to, s.color, s.size || 3); });
   socket.on('chat:heart:peer', ({ fromName }) => appendSystemMessage(`💛 ${fromName} hearted this Adda!`));
-  socket.on('chat:heart:mutual', ({ savedFriends }) => {
-    appendSystemMessage(savedFriends ? '✨ Mutual Heart! Saved in Friends.' : '✨ Mutual Heart! Great vibe!');
+  socket.on('chat:heart:mutual', () => {
+    if (state.activeChat?.peer) {
+      const p = state.activeChat.peer;
+      const saved = JSON.parse(localStorage.getItem('ag_friends') || '[]');
+      if (!saved.some((f) => f.displayName === p.name)) {
+        saved.unshift({ username: p.socketId || p.name, displayName: p.name, avatar: p.avatar || 'avatar-1', city: p.city || 'Bangladesh', tag: 'Friend', online: true });
+        localStorage.setItem('ag_friends', JSON.stringify(saved.slice(0, 30)));
+      }
+      state.friends = saved;
+      renderFriendsList();
+    }
+    appendSystemMessage('✨ Mutual Heart! Saved to your Friends list on this device.');
     if (state.sounds) AddaAmbient.playChime('match');
   });
   socket.on('karma:received', ({ badge, fromName, karma }) => { state.me.karma = karma; renderIdentityUI(); showToast(`✦ ${fromName} gave you a "${badge}" badge!`); });
@@ -1067,36 +1061,9 @@
     $('ambientVol').addEventListener('input', (e) => AddaAmbient.setVolume(e.target.value));
     $('btnCopyInviteSite').addEventListener('click', () => navigator.clipboard?.writeText(window.location.href).then(() => showToast('AddaGhor link copied!')));
 
-    // Auth
-    document.querySelectorAll('[data-auth-tab]').forEach((b) => {
-      b.addEventListener('click', () => {
-        state.authTab = b.dataset.authTab;
-        document.querySelectorAll('[data-auth-tab]').forEach((x) => x.classList.toggle('active', x === b));
-        $('authCredsBox').classList.toggle('hidden', state.authTab === 'guest');
-        $('btnAuthSubmit').textContent = state.authTab === 'login' ? 'Log in' : 'Create account';
-        $('authError').textContent = '';
-      });
-    });
-    $('btnGoCreateAccount').addEventListener('click', () => { switchView('chat'); document.querySelector('[data-auth-tab="register"]').click(); $('inputUsername').focus(); });
-
-    $('btnAuthSubmit').addEventListener('click', async () => {
-      if (IS_STATIC_MODE) return showToast('Accounts require the live Render server (Guest & AI Studio work right here!).');
-      const endpoint = state.authTab === 'login' ? '/api/auth/login' : '/api/auth/register';
-      $('authError').textContent = '';
-      try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username: $('inputUsername').value.trim(), password: $('inputPassword').value, displayName: $('inputName').value.trim(), avatar: state.me.avatar, age: $('inputAge').value, city: $('inputCity').value, gender: state.me.gender })
-        });
-        const data = await res.json();
-        if (!res.ok) return ($('authError').textContent = data.error || 'Could not sign in.');
-        state.me.isGuest = false; state.me.username = data.user.username; state.me.name = data.user.displayName; state.me.avatar = data.user.avatar || state.me.avatar;
-        $('inputName').value = state.me.name; $('authCredsBox').classList.add('hidden');
-        renderIdentityUI(); syncProfile(); showToast(`Welcome, ${state.me.name}!`);
-      } catch { $('authError').textContent = 'Network error.'; }
-    });
-    $('btnLogout').addEventListener('click', () => { state.me.isGuest = true; state.me.username = null; renderIdentityUI(); syncProfile(); });
+    // Guest-only mode: hydrate saved device friends
+    state.friends = JSON.parse(localStorage.getItem('ag_friends') || '[]');
+    renderFriendsList();
 
     const toggleAvPicker = () => $('avatarPickerGrid').classList.toggle('hidden');
     $('btnToggleAvatarPicker').addEventListener('click', toggleAvPicker);
