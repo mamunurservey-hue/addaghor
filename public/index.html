@@ -4,24 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AddaGhor (আড্ডাঘর) — যেখানে অপরিচিত থেকে শুরু হয় গল্প</title>
-  <meta name="description" content="AddaGhor — Human-first anonymous 1-on-1 stranger chat, visual Adda Tables, Chithi (Message in a Bottle), live doodle canvas, shared lo-fi/rain ambience, and mini-games." />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#1E5649" />
+  <meta name="description" content="AddaGhor — Human-first anonymous stranger chat, Google AI Studio (Gemini) companions & wingman, visual Adda Tables, Chithi (Message in a Bottle), live doodle canvas & rain/lo-fi ambience." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0F4C45" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- Sticky Header -->
+  <!-- Sticky Glass Header -->
   <header class="topbar">
     <div class="topbar-left">
       <button class="brand" id="btnBrandHome" type="button">
         <span class="brand-mark">
           <svg width="22" height="22" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <circle cx="23" cy="34" r="10" fill="#F6F2EA"/>
-            <circle cx="42" cy="30" r="9" fill="#E07C58"/>
+            <circle cx="23" cy="34" r="10" fill="#FAF6EF"/>
+            <circle cx="42" cy="30" r="9" fill="#E47D56"/>
             <path d="M27 33C30 30.5 34 29.5 37 30.5" stroke="#FFFDF9" stroke-width="3" stroke-linecap="round"/>
           </svg>
         </span>
@@ -33,6 +33,7 @@
 
       <nav class="nav-pills" aria-label="Main navigation">
         <button class="nav-pill active" data-view="chat" type="button" data-i18n="navChat">Chat</button>
+        <button class="nav-pill ai-pill" data-view="aistudio" type="button" data-i18n="navAI">✨ AI Studio</button>
         <button class="nav-pill" data-view="chithi" type="button" data-i18n="navChithi">Chithi</button>
         <button class="nav-pill" data-view="tables" type="button" data-i18n="navTables">Adda Tables</button>
         <button class="nav-pill" data-view="friends" type="button" data-i18n="navFriends">Friends</button>
@@ -40,9 +41,9 @@
     </div>
 
     <div class="topbar-right">
-      <button class="icon-btn" id="btnGuide" type="button" title="How to use & Safety">
-        <span>?</span>
-        <span class="hide-sm" data-i18n="howToUse">Guide</span>
+      <button class="icon-btn ai-status-btn" id="btnOpenAIKey" type="button" title="Connect Google AI Studio (Gemini) API Key">
+        <span>✨</span>
+        <span class="hide-sm" id="topAIStatusLabel">AI Studio</span>
       </button>
 
       <button class="icon-btn" id="btnLangToggle" type="button" title="Switch Bangla / English">বাংলা</button>
@@ -50,12 +51,13 @@
       <div class="pill-badge" title="People online right now">
         <span class="live-dot"></span>
         <span id="topOnlineCount">1</span>
-        <span data-i18n="online">online</span>
+        <span class="hide-sm" data-i18n="online">online</span>
       </div>
 
+      <button class="icon-btn" id="btnThemeQuick" type="button" title="Switch Afternoon Tea / 2 AM Adda Theme">🌙</button>
       <button class="icon-btn" id="btnSettings" type="button" aria-label="Settings" title="Settings">⚙</button>
 
-      <button class="profile-chip" id="btnProfileChip" type="button" title="Edit profile">
+      <button class="profile-chip hide-sm" id="btnProfileChip" type="button" title="Edit profile">
         <span class="av-wrap" id="topAvatarWrap"></span>
         <span id="topUserName">Guest</span>
       </button>
@@ -65,21 +67,19 @@
   <main class="app-shell">
     <!-- ==================== VIEW 1: CHAT HOME / ACTIVE CHAT ==================== -->
     <section id="viewChat" class="view-section">
-      <!-- Home 2-Column Setup -->
       <div id="chatHomePanel" class="home-grid">
         <aside class="hero-col">
-          <div class="human-wave-art" aria-hidden="true">
-            <div class="wave-avatar" id="heroAvatarLeft"></div>
-            <div class="wave-bars">
-              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <div class="hero-art-frame">
+            <img src="img/hero-adda.jpg" alt="Evening rooftop tea table conversation in Dhaka" />
+            <div class="hero-art-caption">
+              <span>☕ সন্ধ্যা বেলার ছাদ · Dhaka Rooftop Vibe</span>
+              <span id="connectionModeTag">Live</span>
             </div>
-            <div class="wave-avatar right" id="heroAvatarRight"></div>
           </div>
 
-          <p class="hero-kicker" data-i18n="heroKicker">AddaGhor · আড্ডাঘর</p>
           <h1 class="hero-title" data-i18n="heroTitle">Where strangers become stories.</h1>
           <p class="hero-desc" data-i18n="heroDesc">
-            A calm, human space for warm 1-on-1 conversations, cozy Adda Tables, anonymous Chithis, and shared late-night vibes.
+            A calm, human space for warm 1-on-1 conversations, Google AI Studio companions, cozy Adda Tables, and anonymous Chithis.
           </p>
 
           <div class="stats-row">
@@ -98,10 +98,9 @@
           </div>
 
           <ul class="promise-list">
-            <li><span class="promise-ico">✦</span><span data-i18n="p1">Every conversation begins gently in text—calls, photos &amp; voice notes require mutual consent.</span></li>
+            <li><span class="promise-ico">✨</span><span data-i18n="p1">Powered by Google AI Studio (Gemini)—AI Wingman replies, poetic Chithis &amp; 3 Bangla/English companions.</span></li>
             <li><span class="promise-ico">☕</span><span data-i18n="p2">Sync rain, café, or lo-fi ambience, sketch together on a live doodle pad, or play icebreaker games.</span></li>
-            <li><span class="promise-ico">✉</span><span data-i18n="p3">Float an anonymous Chithi into the ocean, or pull up a chair at a visual Adda Table.</span></li>
-            <li><span class="promise-ico">🛡</span><span data-i18n="p4">Stranger chats are ephemeral and never stored. Mutual hearts keep friends safely.</span></li>
+            <li><span class="promise-ico">🛡</span><span data-i18n="p3">Text-first &amp; consent-driven: calls, voice notes &amp; media unlock only when both people agree.</span></li>
           </ul>
         </aside>
 
@@ -114,7 +113,6 @@
               <button class="tab-btn" data-auth-tab="register" type="button" data-i18n="tabRegister">Create account</button>
             </div>
 
-            <!-- Logged-in Banner (shown when authenticated) -->
             <div id="loggedInBanner" class="hidden" style="margin-bottom: 14px; padding: 12px 14px; border-radius: 12px; background: var(--primary-soft); display: flex; align-items: center; justify-content: space-between; gap: 10px;">
               <div>
                 <strong id="loggedInLabel">Signed in</strong>
@@ -123,7 +121,6 @@
               <button class="btn btn-outline btn-sm" id="btnLogout" type="button">Log out</button>
             </div>
 
-            <!-- Login / Register Extra Fields -->
             <div id="authCredsBox" class="hidden">
               <div class="field-row-2">
                 <div class="field">
@@ -141,20 +138,26 @@
               </div>
             </div>
 
-            <!-- Profile Identity -->
-            <div class="identity-row">
+            <!-- Live Identity Preview -->
+            <div class="live-id-card">
               <button class="avatar-trigger" id="btnToggleAvatarPicker" type="button" title="Choose your human avatar">
                 <span id="setupAvatarPreview"></span>
                 <span class="edit-dot">✎</span>
               </button>
-              <div class="field" style="flex: 1; margin-bottom: 0;">
-                <label for="inputName" data-i18n="labelName">What should people call you?</label>
-                <input class="input" id="inputName" type="text" maxlength="30" placeholder="Your nickname (e.g. Megh, Rafi)" />
+              <div style="flex: 1; min-width: 0;">
+                <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); font-weight: 700;">How strangers see you</div>
+                <div style="font-weight: 700; font-size: 1.02rem;" id="previewNameLabel">Guest</div>
+                <div style="font-size: 0.8rem; color: var(--ink-2);" id="previewMetaLabel">Bangladesh · ☕ Ready for Adda</div>
               </div>
+              <button class="btn btn-outline btn-sm" id="btnPickAvatarInline" type="button">Avatar</button>
             </div>
 
-            <!-- Human Avatar Picker -->
             <div id="avatarPickerGrid" class="avatar-picker-grid hidden"></div>
+
+            <div class="field">
+              <label for="inputName" data-i18n="labelName">What should people call you?</label>
+              <input class="input" id="inputName" type="text" maxlength="30" placeholder="Your nickname (e.g. Megh, Rafi)" />
+            </div>
 
             <div class="field-row-2">
               <div class="field">
@@ -202,7 +205,7 @@
                 <button class="seg-btn active" data-val="Adda" type="button">Adda</button>
                 <button class="seg-btn" data-val="Deep Talk" type="button">Deep Talk</button>
                 <button class="seg-btn" data-val="Casual" type="button">Casual</button>
-                <button class="seg-btn" data-val="Need a Listener" type="button">Need a Listener</button>
+                <button class="seg-btn" data-val="Need a Listener" type="button">Listener</button>
               </div>
             </div>
 
@@ -255,9 +258,12 @@
               </label>
             </div>
 
-            <button class="btn btn-primary btn-block" id="btnStartMatch" type="button" style="margin-top: 10px; padding: 14px 20px; font-size: 1rem;">
-              <span data-i18n="ctaStart">Start Adda · আড্ডা শুরু করো</span>
-            </button>
+            <div style="display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 10px;">
+              <button class="btn btn-primary" id="btnStartMatch" type="button" style="padding: 14px 20px; font-size: 1rem;">
+                <span data-i18n="ctaStart">Start Adda · আড্ডা শুরু করো</span>
+              </button>
+              <button class="btn btn-ai" id="btnQuickAIStudio" type="button" title="Chat with Google AI Studio Buddy">✨ AI Buddy</button>
+            </div>
           </div>
 
           <!-- Online Now Directory -->
@@ -277,9 +283,12 @@
         <div class="pulse-ring" id="searchingAvatar"></div>
         <h2 style="font-family: var(--font-serif); margin: 0 0 8px;" data-i18n="searchingTitle">Finding someone on your wavelength...</h2>
         <p style="color: var(--ink-2); margin: 0 0 22px; font-size: 0.92rem;" data-i18n="searchingSub">
-          Matching your vibe, language, and interests. Meanwhile, you can also explore a Chithi or Adda Table!
+          Matching your vibe, language, and interests.
         </p>
-        <button class="btn btn-outline" id="btnCancelSearch" type="button" data-i18n="cancelSearch">Cancel search</button>
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+          <button class="btn btn-outline" id="btnCancelSearch" type="button" data-i18n="cancelSearch">Cancel search</button>
+          <button class="btn btn-ai" id="btnSwitchToAIWhileWait" type="button">✨ Chat with AI Studio Buddy</button>
+        </div>
       </div>
 
       <!-- Active 1-on-1 Chat Panel -->
@@ -307,7 +316,6 @@
             </div>
           </div>
 
-          <!-- Consent Switches & Ambient Soundscape Ribbon -->
           <div class="chat-ribbon">
             <div class="perm-group">
               <span style="color: var(--ink-3); font-weight: 600;">Allow:</span>
@@ -326,28 +334,27 @@
             </div>
           </div>
 
-          <!-- Optional WebRTC Video Strip -->
           <div id="videoStrip" class="video-strip hidden">
             <video id="localVideo" autoplay muted playsinline></video>
             <video id="remoteVideo" autoplay playsinline></video>
           </div>
 
-          <!-- Messages -->
           <div class="messages-list" id="messagesList"></div>
-
           <div class="typing-bar" id="typingBar"></div>
 
-          <!-- Reply Preview -->
+          <!-- AI Wingman Suggestions Strip -->
+          <div id="aiWingmanBar" class="ai-suggest-bar hidden"></div>
+
           <div id="replyBar" class="hidden" style="padding: 6px 16px; background: var(--surface-2); border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
             <span id="replyBarText"></span>
             <button class="msg-tool-btn" id="btnCancelReply" type="button">✕</button>
           </div>
 
-          <!-- Composer -->
           <form class="chat-composer" id="chatForm">
+            <button class="icon-btn ai-status-btn" id="btnAIWingman" type="button" title="Google AI Studio Wingman — suggest smart replies">✨</button>
             <button class="icon-btn" id="btnVanishToggle" type="button" title="30s Vanish Whisper Mode">⏳</button>
             <button class="icon-btn" id="btnNudge" type="button" title="Send a gentle Nudge">👋</button>
-            <button class="icon-btn" id="btnVoiceNote" type="button" title="Record Voice Note (needs Photos & Audio permission)">🎤</button>
+            <button class="icon-btn" id="btnVoiceNote" type="button" title="Record Voice Note">🎤</button>
             <input id="chatInput" type="text" placeholder="Say salam, hi, or ask something warm..." autocomplete="off" />
             <button class="btn btn-primary btn-sm" type="submit">Send</button>
           </form>
@@ -361,15 +368,19 @@
           </div>
 
           <div style="margin-bottom: 16px;">
-            <div style="font-size: 0.82rem; font-weight: 700; color: var(--ink-2); margin-bottom: 6px;">🎨 Sketch Together (Real-time)</div>
-            <canvas id="doodleCanvas" class="doodle-canvas" width="320" height="230"></canvas>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size: 0.82rem; font-weight: 700; color: var(--ink-2);">🎨 Sketch Together</span>
+              <input type="range" id="doodleSize" min="2" max="10" value="3" title="Brush size" style="width:70px;" />
+            </div>
+            <canvas id="doodleCanvas" class="doodle-canvas" width="320" height="220"></canvas>
             <div class="color-swatches">
-              <button class="swatch active" data-color="#1E5649" style="background:#1E5649" type="button"></button>
-              <button class="swatch" data-color="#C45D3B" style="background:#C45D3B" type="button"></button>
-              <button class="swatch" data-color="#B57F2D" style="background:#B57F2D" type="button"></button>
-              <button class="swatch" data-color="#1F1B18" style="background:#1F1B18" type="button"></button>
+              <button class="swatch active" data-color="#0F4C45" style="background:#0F4C45" type="button"></button>
+              <button class="swatch" data-color="#C85A32" style="background:#C85A32" type="button"></button>
+              <button class="swatch" data-color="#B57D2A" style="background:#B57D2A" type="button"></button>
+              <button class="swatch" data-color="#1A1613" style="background:#1A1613" type="button"></button>
               <button class="swatch" data-color="#3B6EA5" style="background:#3B6EA5" type="button"></button>
-              <button class="btn btn-outline btn-sm" id="btnClearDoodle" type="button" style="margin-left: auto;">Clear</button>
+              <button class="btn btn-outline btn-sm" id="btnSaveDoodle" type="button" style="margin-left: auto;">Save</button>
+              <button class="btn btn-outline btn-sm" id="btnClearDoodle" type="button">Clear</button>
             </div>
           </div>
 
@@ -384,7 +395,10 @@
           </div>
 
           <div style="border-top: 1px solid var(--border); padding-top: 12px;">
-            <div style="font-size: 0.82rem; font-weight: 700; color: var(--ink-2); margin-bottom: 6px;">📖 Story Builder (1 line each)</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size: 0.82rem; font-weight: 700; color: var(--ink-2);">📖 Story Builder</span>
+              <button class="btn btn-outline btn-sm" id="btnAIStoryTwist" type="button">✨ AI Twist</button>
+            </div>
             <form id="storyForm" style="display: flex; gap: 6px;">
               <input class="input" id="storyInput" type="text" placeholder="Add next sentence..." style="padding: 8px 10px; font-size: 0.84rem;" />
               <button class="btn btn-terracotta btn-sm" type="submit">Add</button>
@@ -394,21 +408,75 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 2: CHITHI (MESSAGE IN A BOTTLE) ==================== -->
+    <!-- ==================== VIEW 2: GOOGLE AI STUDIO HUB ==================== -->
+    <section id="viewAIStudio" class="view-section hidden">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" data-i18n="aiTitle">✨ AddaGhor AI Studio (Gemini)</h2>
+          <p class="section-sub" data-i18n="aiSub">Talk with warm Bangladeshi AI companions in Bangla, Banglish, or English—powered by Google AI Studio.</p>
+        </div>
+        <button class="btn btn-ai btn-sm" id="btnConfigureAIKey" type="button">🔑 Connect Google AI Studio Key</button>
+      </div>
+
+      <div class="ai-studio-layout">
+        <div class="card" style="padding: 18px; display: grid; gap: 10px;">
+          <div style="font-size: 0.82rem; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.05em;">Choose your AI Companion</div>
+          <div id="aiPersonaList" style="display: grid; gap: 10px;"></div>
+          <div style="padding: 12px; border-radius: 12px; background: var(--surface-2); font-size: 0.8rem; color: var(--ink-2); margin-top: 4px;">
+            <strong id="aiModeStatusText">Demo AI Mode</strong><br/>
+            <span>Add your free Google AI Studio key (<code>aistudio.google.com</code>) for live Gemini 2.5 Flash replies, AI Wingman, and AI Chithi Poet.</span>
+          </div>
+        </div>
+
+        <div class="chat-card" style="height: 580px; min-height: 460px;">
+          <div class="chat-header">
+            <div class="peer-info">
+              <div id="aiActiveAvatar"></div>
+              <div>
+                <div class="peer-title">
+                  <span id="aiActiveName">রাফি (Rafi)</span>
+                  <span class="vibe-pill" id="aiModelPill">Gemini 2.5 Flash</span>
+                </div>
+                <div class="peer-sub" id="aiActiveRole">Late-Night Cha Buddy</div>
+              </div>
+            </div>
+            <button class="icon-btn" id="btnClearAIChat" type="button">Clear ↻</button>
+          </div>
+
+          <div class="messages-list" id="aiMessagesList"></div>
+
+          <div class="ai-suggest-bar" id="aiQuickPrompts">
+            <button type="button" class="ai-chip-btn" data-aip="আজকের সন্ধ্যাটা কেমন কাটছে? একটা গল্প শোনাও ☕">☕ একটা গল্প শোনাও</button>
+            <button type="button" class="ai-chip-btn" data-aip="Write a 4-line Bangla poem about Dhaka rain and cha">🌧 Dhaka rain poem</button>
+            <button type="button" class="ai-chip-btn" data-aip="Play a quick Bangladesh cricket trivia question with me!">🏏 Cricket Trivia</button>
+          </div>
+
+          <form class="chat-composer" id="aiChatForm">
+            <input id="aiChatInput" type="text" placeholder="Ask Rafi, Meghla, or Tanvir anything in Bangla, Banglish, or English..." autocomplete="off" />
+            <button class="btn btn-ai btn-sm" type="submit">Send ✨</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: CHITHI ==================== -->
     <section id="viewChithi" class="view-section hidden">
       <div class="section-head">
         <div>
           <h2 class="section-title" data-i18n="chithiTitle">Chithi · চিঠি (Message in a Bottle)</h2>
-          <p class="section-sub" data-i18n="chithiSub">Float an anonymous thought, poem, or question into the ocean—or catch a stranger's letter and start a warm talk.</p>
+          <p class="section-sub" data-i18n="chithiSub">Float an anonymous thought, poem, or question into the ocean—or polish it with AI Studio.</p>
         </div>
-        <div style="display: flex; gap: 8px;">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button class="btn btn-outline" id="btnCatchChithi" type="button">🌊 Catch Random Chithi</button>
           <button class="btn btn-terracotta" id="btnOpenWriteChithi" type="button">✉ Write a Chithi</button>
         </div>
       </div>
 
       <div id="writeChithiCard" class="card hidden" style="margin-bottom: 22px;">
-        <h3 class="card-title" style="margin-bottom: 12px;">Fold a new Chithi</h3>
+        <div class="card-header">
+          <h3 class="card-title">Fold a new Chithi</h3>
+          <button class="btn btn-ai btn-sm" id="btnAIPolishChithi" type="button">✨ Polish with AI Studio</button>
+        </div>
         <form id="chithiForm">
           <div class="field">
             <textarea class="textarea" id="chithiText" rows="3" maxlength="360" placeholder="মনের কোনো কথা, কবিতার লাইন, বা অচেনা কারো জন্য একটা প্রশ্ন লিখো..."></textarea>
@@ -435,7 +503,7 @@
       <div class="chithi-grid" id="chithiGrid"></div>
     </section>
 
-    <!-- ==================== VIEW 3: ADDA TABLES (VISUAL ROOMS) ==================== -->
+    <!-- ==================== VIEW 4: ADDA TABLES ==================== -->
     <section id="viewTables" class="view-section hidden">
       <div id="tablesDirectoryPanel">
         <div class="section-head">
@@ -458,7 +526,6 @@
         <div class="tables-grid" id="tablesGrid"></div>
       </div>
 
-      <!-- Active Circular Table Room -->
       <div id="activeTablePanel" class="hidden">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
           <div>
@@ -477,7 +544,7 @@
             <div class="circular-table-ring" id="circularTableRing"></div>
             <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
               <button class="btn btn-outline btn-sm" id="btnTableMic" type="button">🎙 Mic Off</button>
-              <button class="btn btn-outline btn-sm" id="btnTableAmbient" type="button">🌧 Rain: Off</button>
+              <button class="btn btn-outline btn-sm" id="btnTableAmbient" type="button">🌧 Vibe: Off</button>
             </div>
           </div>
 
@@ -492,7 +559,7 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 4: FRIENDS ==================== -->
+    <!-- ==================== VIEW 5: FRIENDS ==================== -->
     <section id="viewFriends" class="view-section hidden">
       <div class="section-head">
         <div>
@@ -504,7 +571,7 @@
       <div id="friendsGuestPrompt" class="card" style="text-align: center; padding: 38px 20px;">
         <h3 class="card-title" style="margin-bottom: 8px;">Create a free account to keep friends</h3>
         <p style="color: var(--ink-2); max-width: 44ch; margin: 0 auto 18px;">
-          Guests can chat and join Adda Tables anytime. Create a quick username + password to save mutual-heart friends and earn Kindness Badges.
+          Guests can chat, use AI Studio, and join Adda Tables anytime. Create a quick username + password to save mutual-heart friends and earn Kindness Badges.
         </p>
         <button class="btn btn-primary" id="btnGoCreateAccount" type="button">Create account</button>
       </div>
@@ -515,9 +582,7 @@
             <div id="friendsList" style="display: grid; gap: 8px;"></div>
           </div>
           <div class="chat-card" style="height: 520px; min-height: 420px;">
-            <div class="chat-header">
-              <strong id="activeFriendName">Select a friend</strong>
-            </div>
+            <div class="chat-header"><strong id="activeFriendName">Select a friend</strong></div>
             <div class="messages-list" id="friendMessagesList"></div>
             <form class="chat-composer" id="friendChatForm">
               <input id="friendChatInput" type="text" placeholder="Message your friend..." autocomplete="off" />
@@ -529,10 +594,11 @@
     </section>
   </main>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Floating Glass Mobile Bottom Navigation -->
   <nav class="mobile-nav" aria-label="Mobile navigation">
     <div class="mobile-nav-inner">
       <button class="mobile-nav-btn active" data-view="chat" type="button"><span>💬</span><span>Chat</span></button>
+      <button class="mobile-nav-btn" data-view="aistudio" type="button"><span>✨</span><span>AI Studio</span></button>
       <button class="mobile-nav-btn" data-view="chithi" type="button"><span>✉</span><span>Chithi</span></button>
       <button class="mobile-nav-btn" data-view="tables" type="button"><span>☕</span><span>Tables</span></button>
       <button class="mobile-nav-btn" data-view="friends" type="button"><span>💛</span><span>Friends</span></button>
@@ -540,6 +606,34 @@
   </nav>
 
   <!-- ==================== MODALS ==================== -->
+  <!-- Google AI Studio API Key Modal -->
+  <div id="modalAIKey" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title">✨ Connect Google AI Studio</h3>
+        <button class="icon-btn" data-close-modal="modalAIKey" type="button">✕</button>
+      </div>
+      <p style="font-size: 0.88rem; color: var(--ink-2); margin-top: 0;">
+        Get a free Gemini API key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color: var(--primary); font-weight: 600;">aistudio.google.com/apikey</a> (no credit card required for free tier) and paste it below. It stays only in your browser.
+      </p>
+      <div class="field">
+        <label for="inputGeminiKey">Google AI Studio API Key</label>
+        <input class="input" id="inputGeminiKey" type="password" placeholder="AIzaSy..." autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="selectGeminiModel">Gemini Model</label>
+        <select class="select" id="selectGeminiModel">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended · Fast &amp; Smart)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+      </div>
+      <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px;">
+        <button class="btn btn-outline btn-sm" id="btnRemoveAIKey" type="button">Remove Key</button>
+        <button class="btn btn-ai btn-sm" id="btnSaveAIKey" type="button">Save &amp; Connect ✨</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Settings Modal -->
   <div id="modalSettings" class="modal-backdrop hidden">
     <div class="modal-card">
@@ -547,7 +641,6 @@
         <h3 class="card-title">Settings</h3>
         <button class="icon-btn" data-close-modal="modalSettings" type="button">✕</button>
       </div>
-
       <div class="field">
         <label>Theme</label>
         <div class="seg-group" id="themeSeg">
@@ -555,7 +648,6 @@
           <button class="seg-btn" data-theme-opt="dark" type="button">🌙 2 AM Adda</button>
         </div>
       </div>
-
       <div class="field">
         <label>Text Size</label>
         <div class="seg-group" id="textSizeSeg">
@@ -564,7 +656,6 @@
           <button class="seg-btn" data-size-opt="large" type="button">Large</button>
         </div>
       </div>
-
       <div class="toggle-row">
         <span>Gentle message chimes</span>
         <label class="switch">
@@ -572,12 +663,10 @@
           <span class="slider"></span>
         </label>
       </div>
-
       <div class="field" style="margin-top: 10px;">
         <label for="ambientVol">Ambient soundscape volume</label>
         <input id="ambientVol" type="range" min="0" max="1" step="0.05" value="0.25" style="width: 100%;" />
       </div>
-
       <div style="display: flex; gap: 10px; margin-top: 18px;">
         <button class="btn btn-outline btn-block" id="btnCopyInviteSite" type="button">🔗 Invite friends to AddaGhor</button>
         <button class="btn btn-primary" data-close-modal="modalSettings" type="button">Done</button>
@@ -650,23 +739,6 @@
     </div>
   </div>
 
-  <!-- Guide & Safety Modal -->
-  <div id="modalGuide" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="card-header">
-        <h3 class="card-title">How AddaGhor Works &amp; Safety</h3>
-        <button class="icon-btn" data-close-modal="modalGuide" type="button">✕</button>
-      </div>
-      <div style="display: grid; gap: 12px; font-size: 0.9rem; color: var(--ink-2);">
-        <div><strong>1. Text-first &amp; Consent-driven:</strong> Every 1-on-1 match starts in text. Voice calls, video calls, photos, and voice notes only unlock when <em>both</em> people turn them on.</div>
-        <div><strong>2. Live Doodle &amp; Mini-Games:</strong> Click <em>Games &amp; Doodle</em> inside any chat to draw together in real time, play Truth or Dare, Would You Rather, or write a shared Story Builder.</div>
-        <div><strong>3. Chithi (Message in a Bottle):</strong> Drop an anonymous thought or poem into the ocean. Others can react, reply, or invite you to chat if you're online.</div>
-        <div><strong>4. Visual Adda Tables:</strong> Sit around a circular tea table with up to 8 people for group chat, optional mic, and shared rain/lo-fi ambience.</div>
-        <div><strong>5. Privacy:</strong> Stranger 1-on-1 chats are never saved on the server. Be respectful (18+); 3 reports automatically pause an abusive user.</div>
-      </div>
-    </div>
-  </div>
-
   <!-- Incoming Chat Invite Modal -->
   <div id="modalInvite" class="modal-backdrop hidden">
     <div class="modal-card" style="text-align: center;">
@@ -682,10 +754,11 @@
 
   <div class="toast-stack" id="toastStack"></div>
 
-  <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/avatars.js"></script>
-  <script src="/js/ambient.js"></script>
-  <script src="/js/i18n.js"></script>
-  <script src="/js/app.js"></script>
+  <script src="/socket.io/socket.io.js" onerror="window.__OFFLINE_PAGES_MODE=true"></script>
+  <script src="js/avatars.js"></script>
+  <script src="js/ambient.js"></script>
+  <script src="js/ai-studio.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
